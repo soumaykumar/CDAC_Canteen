@@ -1,0 +1,25 @@
+# Node dependencies
+node_modules/
+
+# Build files
+dist/
+frontend/dist/
+
+# Java backend
+backend/target/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
