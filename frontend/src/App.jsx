@@ -1,10 +1,13 @@
-import Login from "./components/Login";
-
+import Navbar from "./components/common/Navbar";
+import Footer from "./components/common/Footer";
+import AppRoutes from "./components/routes/AppRoutes.jsx";
 function App() {
   return (
-    <div>
-      <Login />
-    </div>
+    <>
+      <Navbar />
+      <AppRoutes />
+      <Footer />
+    </>
   );
 }
 

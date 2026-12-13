@@ -1,10 +1,11 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap');
 
-@theme {
-  --font-display: "DM Serif Display", Georgia, serif;
-  --color-ink: #352451;
-  --color-muted: #716980;
-  --color-plum: #914078;
-  --color-line: #e3ddec;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: lightpurple;
 }
