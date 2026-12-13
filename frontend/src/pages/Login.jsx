@@ -256,6 +256,7 @@ function Login() {
                   type="text"
                   placeholder={`Enter your ${idLabel}`}
                   value={studentId}
+                    maxLength={12}
                   onChange={(e) => setStudentId(e.target.value)}
                   autoComplete="username"
                   required

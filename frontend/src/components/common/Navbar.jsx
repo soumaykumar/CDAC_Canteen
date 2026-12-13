@@ -31,9 +31,10 @@ function Navbar() {
 
         {/* Login and Cart */}
         <div className="navbar-actions">
-          <Link to="/login" className="login-btn">
-            Login
-          </Link>
+
+            <Link to="/login" className="login-btn">
+              Login
+            </Link>
 
           <Link to="/cart" className="cart-btn">
             🛒
