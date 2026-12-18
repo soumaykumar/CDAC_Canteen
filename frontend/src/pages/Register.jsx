@@ -9,9 +9,10 @@ const categories = [
   { name: "MBA", icon: "📚" },
 ];
 
-const navigate = useNavigate();
 
 function Register() {
+  const navigate = useNavigate();
+  
   const [form, setForm] = useState({
     category: "PG Diploma",
     studentId: "",
@@ -81,9 +82,9 @@ function Register() {
       }
 
       setSuccess(
-        data.message || "Registration successful! You can now log in.",
+         navigate("/login")
       );
-      navigate("/login");
+
       setForm({
         category: "PG Diploma",
         studentId: "",
