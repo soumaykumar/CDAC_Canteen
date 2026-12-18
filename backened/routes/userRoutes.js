@@ -3,144 +3,202 @@ const router = express.Router();
 const db = require("../db");
 const bcrypt = require("bcrypt");
 
-const app = express();
+// Category table mapping
+const tables = {
+    "PG Diploma": "pgDiploma",
+    "MCA": "mca",
+    "MBA": "mba"
+};
 
-app.use(express.json());
-
-// Login API
+// LOGIN API
 router.post("/login", (req, res) => {
-  const { category, studentId, password } = req.body;
 
-  console.log(category, studentId, password);
+    const { category, studentId, password } = req.body;
 
-  if (!category || !studentId || !password) {
-    return res.status(400).json({
-      message: "All fields are required",
-    });
-  }
-
-  // Select table according to category
-  let tableName;
-
-  switch (category) {
-    case "PG Diploma":
-      tableName = "pgDiploma";
-      break;
-
-    case "MCA":
-      tableName = "mca";
-      break;
-
-    case "MBA":
-      tableName = "mba";
-      break;
-
-    default:
-      return res.status(400).json({
-        message: "Invalid category",
-      });
-  }
-
-  const sql = `SELECT * FROM ${tableName} WHERE studentId = ?`;
-
-  db.query(sql, [studentId.trim()], async (err, result) => {
-    if (err) {
-      console.log(err);
-      return res.status(500).json({
-        message: "Database error",
-      });
+    if (!category || !studentId || !password) {
+        return res.status(400).json({
+            message: "All fields are required"
+        });
     }
 
-    if (result.length === 0) {
-      return res.status(401).json({
-        message: "Student ID not found",
-      });
+    const tableName = tables[category];
+
+    if (!tableName) {
+        return res.status(400).json({
+            message: "Invalid category"
+        });
+    }
+
+    const sql = `SELECT * FROM ${tableName} WHERE studentId = ?`;
+
+    db.query(sql, [studentId.trim()], async (err, result) => {
+
+        if (err) {
+            console.log(err);
+            return res.status(500).json({
+                message: "Database error"
+            });
+        }
+
+        if (result.length === 0) {
+            return res.status(401).json({
+                message: "Student ID not found"
+            });
+        }
+
+        try {
+            const student = result[0];
+
+            const isMatch = await bcrypt.compare(
+                password,
+                student.password
+            );
+
+            if (!isMatch) {
+                return res.status(401).json({
+                    message: "Invalid password"
+                });
+            }
+
+            return res.status(200).json({
+                message: "Login successful",
+                student: {
+                    studentId: student.studentId,
+                    fullName: student.fullName,
+                    category: student.category,
+                    email: student.email,
+                    phone: student.phone
+                }
+            });
+
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({
+                message: "Login failed"
+            });
+        }
+    });
+});
+
+
+// REGISTER API
+router.post("/register", async (req, res) => {
+
+    const {
+        category,
+        studentId,
+        fullName,
+        email,
+        phone,
+        password
+    } = req.body;
+
+    if (!category || !studentId || !fullName ||
+        !email || !phone || !password) {
+
+        return res.status(400).json({
+            message: "All fields are required"
+        });
+    }
+
+    const tableName = tables[category];
+
+    if (!tableName) {
+        return res.status(400).json({
+            message: "Invalid category"
+        });
+    }
+
+    if (password.length < 8) {
+        return res.status(400).json({
+            message: "Password must contain at least 8 characters"
+        });
+    }
+
+    if (!/^\d{10}$/.test(phone)) {
+        return res.status(400).json({
+            message: "Enter a valid 10-digit phone number"
+        });
     }
 
     try {
-      const isMatch = await bcrypt.compare(password, result[0].password);
 
-      if (!isMatch) {
-        return res.status(401).json({
-          message: "Invalid password",
-        });
-      }
+        // Check existing student ID or email
+        const checkSql = `
+            SELECT studentId FROM ${tableName}
+            WHERE studentId = ? OR email = ?
+        `;
 
-      return res.status(200).json({
-        message: "Login successful",
-        student: {
-          studentId: result[0].studentId,
-          category: category,
-        },
-      });
+        db.query(
+            checkSql,
+            [studentId.trim(), email.trim()],
+            async (err, result) => {
+
+                if (err) {
+                    console.log(err);
+                    return res.status(500).json({
+                        message: "Database error"
+                    });
+                }
+
+                if (result.length > 0) {
+                    return res.status(409).json({
+                        message: "Student ID or Email already registered"
+                    });
+                }
+
+                try {
+
+                    // Encrypt password
+                    const hashedPassword = await bcrypt.hash(password, 10);
+
+                    // Insert student details
+                    const insertSql = `
+                        INSERT INTO ${tableName}
+                        (category, studentId, fullName, email, phone, password)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    `;
+
+                    const values = [
+                        category,
+                        studentId.trim(),
+                        fullName.trim(),
+                        email.trim(),
+                        phone.trim(),
+                        hashedPassword
+                    ];
+
+                    db.query(insertSql, values, (err, result) => {
+
+                        if (err) {
+                            console.log(err);
+                            return res.status(500).json({
+                                message: "Registration failed"
+                            });
+                        }
+
+                        return res.status(201).json({
+                            message: `${category} registered successfully`,
+                            studentId: studentId.trim()
+                        });
+
+                    });
+
+                } catch (error) {
+                    console.log(error);
+                    return res.status(500).json({
+                        message: "Password encryption failed"
+                    });
+                }
+            }
+        );
+
     } catch (error) {
-      console.log(error);
-      return res.status(500).json({
-        message: "Login failed",
-      });
-    }
-  });
-});
-
-router.post("/register", async (req, res) => {
-  const { category, studentId, fullName, email, phone, password } = req.body;
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  console.log(category, studentId, fullName, email, phone, password);
-
-  try {
-    let sql;
-    let values;
-
-    if (category == "PG Diploma") {
-      sql = `
-            INSERT INTO pgDiploma (category,studentId,fullName, email,phone, password)
-            VALUES (?, ?, ?,?, ?, ?)
-        `;
-      values = [category, studentId, fullName, email, phone, hashedPassword];
-    } else if (category == "MCA") {
-      sql = `
-            INSERT INTO mca (category,studentId,fullName, email,phone, password)
-            VALUES (?, ?, ?,?, ?, ?)
-        `;
-      values = [category, studentId, fullName, email, phone, hashedPassword];
-    } else if (category == "BCA") {
-      sql = `
-            INSERT INTO bca (category,studentId,fullName, email,phone, password)
-            VALUES (?, ?, ?,?, ?, ?)
-        `;
-      values = [category, studentId, fullName, email, phone, hashedPassword];
-    } else {
-      return res.status(400).json({
-        message: "Invalid category",
-      });
-    }
-
-    db.query(sql, values, (err, result) => {
-      if (err) {
-        if (err.code === "ER_DUP_ENTRY") {
-          return res.status(409).json({
-            message: "Email already exists",
-          });
-        }
-
-        console.log(err);
-
+        console.log(error);
         return res.status(500).json({
-          message: "Database error",
+            message: "Server error"
         });
-      }
-
-      res.status(201).json({
-        message: `${category} registered successfully`,
-        userId: result.insertId,
-      });
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: "Server error",
-    });
-  }
+    }
 });
 
 module.exports = router;
