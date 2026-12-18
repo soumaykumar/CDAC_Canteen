@@ -47,7 +47,7 @@ function Navbar() {
       <nav className="navbar-bottom">
         <div className="navbar-links">
 
-          <Link to="/">Home</Link>
+          <Link to="/home">Home</Link>
           <Link to="/menu">Menu</Link>
           <Link to="/my-orders">My Orders</Link>
           <Link to="/wallet">Wallet</Link>

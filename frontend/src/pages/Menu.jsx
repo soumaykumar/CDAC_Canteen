@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import Navbar from "../components/common/Navbar";
 
 import Thali from "../assets/images/thali.jpg";
 import Rajma from "../assets/images/rajma.jpg";
@@ -111,7 +112,10 @@ export default function Menu() {
   };
 
   return (
-    <main className="page">
+    <>
+      <Navbar />
+
+      <main className="page">
 
       <section className="welcome">
         <div>
@@ -220,5 +224,6 @@ export default function Menu() {
 
       </section>
     </main>
+    </>
   );
 }

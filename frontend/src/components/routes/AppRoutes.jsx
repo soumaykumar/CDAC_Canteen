@@ -10,6 +10,7 @@ function AppRoutes() {
       <Route path="/" element={<Login />} />
       <Route path="/home" element={<Home />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/menu" element={<Menu />} />
     </Routes>
   );
 }
