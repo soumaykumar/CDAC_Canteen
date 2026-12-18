@@ -1,11 +1,7 @@
-import AppRoutes from "./components/routes/AppRoutes.jsx";
+import AppRoutes from "./components/routes/AppRoutes";
 
 function App() {
-  return (
-    <>
-      <AppRoutes />
-    </>
-  );
+  return <AppRoutes />;
 }
 
 export default App;
