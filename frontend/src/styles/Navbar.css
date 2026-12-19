@@ -1,287 +1,317 @@
 
-/* ==============================
-   NAVBAR - BASE
-================================ */
+/* MAIN NAVBAR */
+
 .navbar {
   width: 100%;
   background: #ffffff;
-  box-shadow: 0 2px 8px rgba(48, 35, 68, 0.06);
   position: relative;
-  z-index: 10;
+  z-index: 1000;
+  box-shadow: 0 3px 15px rgba(48,35,68,0.07);
 }
 
-/* ==============================
-   TOP SECTION
-================================ */
+/* TOP ROW */
+
 .navbar-top {
-  width: 100%;
-  max-width: 1440px;
-  min-height: 96px;
-  margin: 0 auto;
-  padding: 12px 5%;
-
-  display: grid;
-  grid-template-columns: 190px minmax(200px, 1fr) 170px;
-  align-items: center;
-  gap: 30px;
-  box-sizing: border-box;
-}
-
-/* Logo */
-.navbar-logo {
+  max-width: 1280px;
+  min-height: 85px;
+  margin: auto;
+  padding: 12px 45px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 30px;
 }
+
+/* LOGO */
 
 .navbar-logo img {
-  width: 165px;
-  max-width: 100%;
-  height: 60px;
+  width: 155px;
+  height: 55px;
   object-fit: contain;
-  display: block;
 }
 
-/* Search */
-.navbar-search {
-  width: 100%;
+.navbar-logo a {
   display: flex;
-  justify-content: center;
+  align-items: center;
+}
+
+/* SEARCH */
+
+.navbar-search {
+  flex: 1;
+  max-width: 480px;
 }
 
 .navbar-search input {
   width: 100%;
-  max-width: 480px;
-  height: 46px;
-  padding: 0 22px;
-  box-sizing: border-box;
-
-  border: 1px solid #e9e5ef;
-  border-radius: 30px;
-  background: #f8f7fb;
-
-  font-size: 14px;
+  height: 43px;
+  padding: 0 18px;
+  border: 1px solid #e8e2ed;
+  border-radius: 25px;
   outline: none;
+  background: #faf9fc;
   color: #302344;
+  font-size: 13px;
+  box-sizing: border-box;
 }
 
 .navbar-search input:focus {
   border-color: #8753a5;
-  background: #ffffff;
+  background: white;
 }
 
-/* Actions */
+.navbar-search input::placeholder {
+  color: #aaa3b4;
+}
+
+/* ACTIONS */
+
 .navbar-actions {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
   gap: 20px;
 }
 
-.login-btn {
-  padding: 12px 26px;
-  border-radius: 30px;
-  background: #302344;
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: 0.25s;
-}
-
-.login-btn:hover {
-  background: #49345f;
-}
-
 .cart-btn {
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  border-radius: 50%;
+  background: #f5f0fa;
+  font-size: 19px;
   text-decoration: none;
+  transition: 0.2s;
 }
 
-/* ==============================
-   NAVIGATION SECTION
-================================ */
+.cart-btn:hover {
+  background: #e9ddf1;
+}
+
+/* PROFILE */
+
+.profile-container {
+  position: relative;
+}
+
+.profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #302344;
+  padding: 5px 8px;
+}
+
+.profile-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #302344;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.profile-name {
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-arrow {
+  font-size: 9px;
+  color: #8753a5;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 255px;
+  background: white;
+  border: 1px solid #eee8f3;
+  border-radius: 15px;
+  padding: 12px;
+  box-shadow: 0 12px 35px rgba(48,35,68,0.15);
+  z-index: 2000;
+  box-sizing: border-box;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 5px 14px;
+}
+
+.profile-avatar.large {
+  width: 46px;
+  height: 46px;
+  font-size: 16px;
+}
+
+.profile-user-info {
+  min-width: 0;
+}
+
+.profile-user-info h3 {
+  font-size: 14px;
+  color: #302344;
+  margin: 0 0 4px;
+}
+
+.profile-user-info p {
+  font-size: 11px;
+  color: #8753a5;
+  margin: 0 0 3px;
+}
+
+.profile-user-info small {
+  font-size: 10px;
+  color: #999;
+}
+
+.profile-divider {
+  height: 1px;
+  background: #eee8f3;
+  margin: 7px 0;
+}
+
+.profile-menu-item,
+.profile-logout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  color: #49345f;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  box-sizing: border-box;
+  transition: 0.2s;
+}
+
+.profile-menu-item:hover {
+  background: #f5f0fa;
+  color: #8753a5;
+}
+
+.profile-logout {
+  color: #d94343;
+  font-weight: 600;
+}
+
+.profile-logout:hover {
+  background: #fff0f0;
+}
+
+/* BOTTOM NAVIGATION */
+
 .navbar-bottom {
   width: 100%;
-  background: #ffffff;
-  border-top: 1px solid #eee9f3;
+  border-top: 1px solid #f0edf3;
 }
 
 .navbar-links {
-  max-width: 1440px;
-  min-height: 62px;
-  margin: 0 auto;
-  padding: 8px 20px;
-  box-sizing: border-box;
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 45px;
+  min-height: 48px;
 
   display: flex;
-  justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  justify-content: center; /* Center links */
+  gap: 45px;
 }
 
 .navbar-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 10px 16px;
-  border: 2px solid transparent;
-  border-radius: 11px;
-
-  color: #302344;
+  color: #49345f;
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
   transition: 0.2s;
 }
 
 .navbar-links a:hover {
-  background: #f5effa;
-  color: #6e328e;
+  color: #8753a5;
 }
 
-.navbar-links a.active {
-  background: #eae1f4;
-  border-color: #8753a5;
-  outline: 1px solid #d9c4e8;
-  outline-offset: 1px;
-}
+/* TABLET */
 
-/* ==============================
-   TABLET
-================================ */
-@media (max-width: 900px) {
+@media(max-width: 900px) {
   .navbar-top {
-    grid-template-columns: 150px minmax(150px, 1fr) 145px;
-    gap: 18px;
-    padding: 12px 24px;
-  }
-
-  .navbar-logo img {
-    width: 140px;
+    padding: 12px 25px;
+    gap: 15px;
   }
 
   .navbar-links {
-    gap: 6px 10px;
-  }
-
-  .navbar-links a {
-    padding: 9px 13px;
-  }
-}
-
-/* ==============================
-   MOBILE
-================================ */
-@media (max-width: 600px) {
-  .navbar-top {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 12px 16px;
-    min-height: auto;
+    padding: 0 25px;
+    gap: 25px;
   }
 
   .navbar-logo img {
     width: 125px;
-    height: 48px;
+  }
+}
+
+/* MOBILE */
+
+@media(max-width: 600px) {
+  .navbar-top {
+    padding: 12px 15px;
+    min-height: 70px;
+    gap: 10px;
   }
 
-  .navbar-actions {
-    gap: 12px;
-  }
-
-  .login-btn {
-    padding: 9px 17px;
-    font-size: 13px;
-  }
-
-  .cart-btn {
-    font-size: 22px;
+  .navbar-logo img {
+    width: 100px;
+    height: 45px;
   }
 
   .navbar-search {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .navbar-search input {
-    max-width: none;
-    height: 43px;
-  }
-
-  /* Navigation wraps into multiple rows */
-  .navbar-links {
-    width: 100%;
-    min-height: auto;
-    padding: 10px 12px;
-    gap: 7px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .navbar-links a {
-    padding: 9px 12px;
-    font-size: 12px;
-  }
-}
-
-/* ==============================
-   SMALL MOBILE
-================================ */
-@media (max-width: 360px) {
-  .navbar-top {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .navbar-logo img {
-    width: 110px;
-    height: 44px;
+    display: none;
   }
 
   .navbar-actions {
-    gap: 8px;
+    gap: 10px;
   }
 
-  .login-btn {
-    padding: 8px 13px;
-    font-size: 12px;
+  .profile-name {
+    display: none;
+  }
+
+  .profile-btn {
+    padding: 3px;
   }
 
   .navbar-links {
-    gap: 5px;
-    padding: 9px 8px;
+    padding: 0 15px;
+    min-height: 45px;
+    justify-content: space-between;
+    gap: 10px;
   }
 
   .navbar-links a {
-    padding: 8px 10px;
     font-size: 11px;
   }
-}
 
-/* ==============================
-   LANDSCAPE PHONES
-================================ */
-@media (max-height: 500px) and (orientation: landscape) {
-  .navbar-top {
-    min-height: 70px;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .navbar-logo img {
-    height: 44px;
-  }
-
-  .navbar-links {
-    min-height: 48px;
-    padding-top: 5px;
-    padding-bottom: 5px;
+  .profile-dropdown {
+    width: 235px;
   }
 }

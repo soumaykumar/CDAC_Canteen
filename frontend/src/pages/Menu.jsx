@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import Navbar from "../components/common/Navbar";
+import Footer from "../components/common/Footer";
+import "../styles/Menu.css";
 
 import Thali from "../assets/images/thali.jpg";
 import Rajma from "../assets/images/rajma.jpg";
@@ -8,7 +11,6 @@ import MasalaChai from "../assets/images/masala_chai.jpg";
 import FilterCoffee from "../assets/images/filter_coffee.jpg";
 import DaalChawal from "../assets/images/Daal_Chawal.jpg";
 import AlooParatha from "../assets/images/Aloo_paratha.jpg";
-
 
 const menuItems = [
   {
@@ -64,7 +66,7 @@ const menuItems = [
     name: "Daal Chawal",
     category: "Meals",
     price: 40,
-    description: "Rich protein diet.",
+    description: "A simple and satisfying meal.",
     image: DaalChawal,
   },
   {
@@ -77,8 +79,7 @@ const menuItems = [
   },
 ];
 
-
-export default function Menu() {
+function Menu() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [quantities, setQuantities] = useState({});
@@ -110,115 +111,178 @@ export default function Menu() {
     }));
   };
 
+  const totalItems = Object.values(quantities).reduce(
+    (total, quantity) => total + quantity,
+    0
+  );
+
+  const totalPrice = menuItems.reduce(
+    (total, item) =>
+      total + item.price * (quantities[item.id] || 0),
+    0
+  );
+
   return (
-    <main className="page">
+    <>
+      <Navbar />
 
-      <section className="welcome">
-        <div>
-          <p className="eyebrow"><b>CAMPUS</b> CRAVE</p>
-          <h1><i>Good food... Good mood...</i></h1>
-          <p>Freshly prepared favourites, ready for your break.</p>
-        </div>
+      <main className="menu-page">
 
-        {/* <img
-          src="/images/food.jpg"
-          alt="Hot Indian chai"
-        /> */}
-        
-        
+        {/* MENU HERO */}
 
-  <img
-    src={Thali}
-    alt="Veg Thali"
-    className="menu-item-image"
-  />
-      </section>
+        <section className="menu-hero">
+          <div className="menu-hero-content">
+            <span className="menu-label">CAMPUS CRAVE</span>
 
-      <section className="menu-section">
+            <h1>
+              Delicious Food.
+              <br />
+              <span>Happy Breaks.</span>
+            </h1>
 
-        <div className="menu-heading">
-          <div>
-            <p className="eyebrow">WHAT'S COOKING?</p>
-            <h2>Today's menu</h2>
+            <p>
+              From filling meals to your favourite chai and snacks,
+              discover something delicious for every campus break.
+            </p>
+
+            <a href="#food-menu" className="menu-explore-btn">
+              Explore Our Menu →
+            </a>
           </div>
 
-          <input
-            className="search"
-            type="search"
-            placeholder="Search food..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
+          <div className="menu-hero-image">
+            <img src={Thali} alt="Delicious Veg Thali" />
 
-        <div className="categories">
-          {categories.map((category) => (
-            <button
-              key={category}
-              className={
-                activeCategory === category
-                  ? "category active"
-                  : "category"
-              }
-              onClick={() => setActiveCategory(category)}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
+            <div className="menu-image-tag">
+              <span>Freshly Prepared</span>
+              <strong>Made for your cravings!</strong>
+            </div>
+          </div>
+        </section>
 
-        <div className="food-grid">
-          {filteredItems.map((item) => (
-            <article className="food-card" key={item.id}>
+        {/* FOOD MENU */}
 
-              <img
-                className="food-image"
-                src={item.image}
-                alt={item.name}
-                onError={(event) => {
-                  event.currentTarget.src = "/images/chai.png";
-                }}
+        <section className="menu-section" id="food-menu">
+
+          <div className="menu-heading">
+            <div>
+              <span className="menu-label">FRESH & DELICIOUS</span>
+              <h2>Explore Our Menu</h2>
+              <p>Find your favourite food at affordable prices.</p>
+            </div>
+
+            <div className="menu-search">
+              <span>⌕</span>
+              <input
+                type="search"
+                placeholder="Search food..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
               />
+            </div>
+          </div>
 
-              <div className="food-info">
-                <p className="food-category">{item.category}</p>
+          {/* CATEGORY FILTER */}
 
-                <h3>{item.name}</h3>
+          <div className="menu-categories">
+            {categories.map((category) => (
+              <button
+                key={category}
+                className={
+                  activeCategory === category
+                    ? "menu-category active"
+                    : "menu-category"
+                }
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
 
-                <p className="description">
-                  {item.description}
-                </p>
+          {/* FOOD CARDS */}
 
-                <div className="food-bottom">
-                  <strong>₹{item.price}</strong>
+          <div className="menu-food-grid">
 
-                  <div className="quantity-control">
-                    <button
-                      onClick={() => changeQuantity(item.id, -1)}
-                      disabled={!quantities[item.id]}
-                    >
-                      −
-                    </button>
+            {filteredItems.map((item) => (
+              <article className="menu-food-card" key={item.id}>
 
-                    <span>{quantities[item.id] || 0}</span>
+                <div className="menu-food-image">
+                  <img src={item.image} alt={item.name} />
 
-                    <button
-                      onClick={() => changeQuantity(item.id, 1)}
-                    >
-                      +
-                    </button>
-                  </div>
+                  <span className="menu-food-tag">
+                    {item.category}
+                  </span>
                 </div>
+
+                <div className="menu-food-info">
+
+                  <h3>{item.name}</h3>
+
+                  <p>{item.description}</p>
+
+                  <div className="menu-food-bottom">
+
+                    <strong>₹{item.price}</strong>
+
+                    <div className="menu-quantity">
+
+                      <button
+                        onClick={() => changeQuantity(item.id, -1)}
+                        disabled={!quantities[item.id]}
+                        aria-label={`Remove one ${item.name}`}
+                      >
+                        −
+                      </button>
+
+                      <span>{quantities[item.id] || 0}</span>
+
+                      <button
+                        onClick={() => changeQuantity(item.id, 1)}
+                        aria-label={`Add one ${item.name}`}
+                      >
+                        +
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+              </article>
+            ))}
+
+            {filteredItems.length === 0 && (
+              <div className="menu-empty">
+                <h3>No food items found!</h3>
+                <p>Try searching for something else.</p>
               </div>
-            </article>
-          ))}
+            )}
 
-          {filteredItems.length === 0 && (
-            <p className="empty">No food items found.</p>
-          )}
-        </div>
+          </div>
 
-      </section>
-    </main>
+        </section>
+
+        {/* ORDER SUMMARY */}
+
+        {totalItems > 0 && (
+          <div className="menu-order-summary">
+            <div>
+              <span>{totalItems} Items Selected</span>
+              <strong>₹{totalPrice}</strong>
+            </div>
+
+            <button type="button">
+              View Cart →
+            </button>
+          </div>
+        )}
+
+      </main>
+
+      <Footer />
+    </>
   );
 }
+
+export default Menu;
