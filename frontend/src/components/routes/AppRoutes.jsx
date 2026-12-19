@@ -1,24 +1,33 @@
+
 import { Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "../../pages/Login";
 import Home from "../../pages/Home";
 import Menu from "../../pages/Menu";
 import Profile from "../../pages/Profile";
+import Cart from "../../pages/Cart";
+import MyOrders from "../../pages/MyOrders";
 
 function ProtectedRoute({ children }) {
   const isLoggedIn = localStorage.getItem("isLoggedIn");
 
-  return isLoggedIn ? children : <Navigate to="/login" replace />;
+  return isLoggedIn === "true"
+    ? children
+    : <Navigate to="/login" replace />;
 }
 
 function PublicRoute({ children }) {
   const isLoggedIn = localStorage.getItem("isLoggedIn");
 
-  return isLoggedIn ? <Navigate to="/home" replace /> : children;
+  return isLoggedIn === "true"
+    ? <Navigate to="/home" replace />
+    : children;
 }
 
 function AppRoutes() {
   return (
     <Routes>
+
       <Route path="/" element={<Navigate to="/login" replace />} />
 
       <Route
@@ -48,7 +57,24 @@ function AppRoutes() {
         }
       />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route
+        path="/cart"
+        element={
+          <ProtectedRoute>
+            <Cart />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/my-orders"
+        element={
+          <ProtectedRoute>
+            <MyOrders />
+          </ProtectedRoute>
+        }
+      />
+
       <Route
         path="/profile"
         element={
@@ -66,6 +92,9 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+
     </Routes>
   );
 }

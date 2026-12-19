@@ -1,4 +1,6 @@
+
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
 import "../styles/Menu.css";
@@ -13,76 +15,32 @@ import DaalChawal from "../assets/images/Daal_Chawal.jpg";
 import AlooParatha from "../assets/images/Aloo_paratha.jpg";
 
 const menuItems = [
-  {
-    id: 1,
-    name: "Veg Thali",
-    category: "Meals",
-    price: 90,
-    description: "Dal, sabzi, rice, roti and salad.",
-    image: Thali,
-  },
-  {
-    id: 2,
-    name: "Rajma Chawal",
-    category: "Meals",
-    price: 70,
-    description: "Rajma served with steamed rice.",
-    image: Rajma,
-  },
-  {
-    id: 3,
-    name: "Samosa",
-    category: "Snacks",
-    price: 20,
-    description: "Crispy pastry with spicy potato filling.",
-    image: Samosa,
-  },
-  {
-    id: 4,
-    name: "Veg Sandwich",
-    category: "Snacks",
-    price: 50,
-    description: "Toasted sandwich with fresh vegetables.",
-    image: Sandwich,
-  },
-  {
-    id: 5,
-    name: "Masala Chai",
-    category: "Drinks",
-    price: 20,
-    description: "Hot tea with ginger and cardamom.",
-    image: MasalaChai,
-  },
-  {
-    id: 6,
-    name: "Coffee",
-    category: "Drinks",
-    price: 50,
-    description: "Chilled creamy coffee.",
-    image: FilterCoffee,
-  },
-  {
-    id: 7,
-    name: "Daal Chawal",
-    category: "Meals",
-    price: 40,
-    description: "A simple and satisfying meal.",
-    image: DaalChawal,
-  },
-  {
-    id: 8,
-    name: "Aloo Paratha",
-    category: "Breakfast",
-    price: 40,
-    description: "Hot aloo paratha served with curd.",
-    image: AlooParatha,
-  },
+  { id: 1, name: "Veg Thali", category: "Meals", price: 90, description: "Dal, sabzi, rice, roti and salad.", image: Thali },
+  { id: 2, name: "Rajma Chawal", category: "Meals", price: 70, description: "Rajma served with steamed rice.", image: Rajma },
+  { id: 3, name: "Samosa", category: "Snacks", price: 20, description: "Crispy pastry with spicy potato filling.", image: Samosa },
+  { id: 4, name: "Veg Sandwich", category: "Snacks", price: 50, description: "Toasted sandwich with fresh vegetables.", image: Sandwich },
+  { id: 5, name: "Masala Chai", category: "Drinks", price: 20, description: "Hot tea with ginger and cardamom.", image: MasalaChai },
+  { id: 6, name: "Coffee", category: "Drinks", price: 50, description: "Chilled creamy coffee.", image: FilterCoffee },
+  { id: 7, name: "Daal Chawal", category: "Meals", price: 40, description: "A simple and satisfying meal.", image: DaalChawal },
+  { id: 8, name: "Aloo Paratha", category: "Breakfast", price: 40, description: "Hot aloo paratha served with curd.", image: AlooParatha },
 ];
 
+const CART_KEY = "campusCraveCart";
+
+function getSavedCart() {
+  try {
+    return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
 function Menu() {
+  const navigate = useNavigate();
+
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
-  const [quantities, setQuantities] = useState({});
+  const [cart, setCart] = useState(getSavedCart);
 
   const categories = [
     "All",
@@ -94,31 +52,48 @@ function Menu() {
 
     return menuItems.filter((item) => {
       const categoryMatch =
-        activeCategory === "All" ||
-        item.category === activeCategory;
+        activeCategory === "All" || item.category === activeCategory;
 
-      const searchMatch =
-        item.name.toLowerCase().includes(term);
+      const searchMatch = item.name.toLowerCase().includes(term);
 
       return categoryMatch && searchMatch;
     });
   }, [activeCategory, search]);
 
-  const changeQuantity = (id, amount) => {
-    setQuantities((current) => ({
-      ...current,
-      [id]: Math.max(0, (current[id] || 0) + amount),
-    }));
+  const saveCart = (updatedCart) => {
+    setCart(updatedCart);
+    localStorage.setItem(CART_KEY, JSON.stringify(updatedCart));
   };
 
-  const totalItems = Object.values(quantities).reduce(
-    (total, quantity) => total + quantity,
+  const changeQuantity = (item, amount) => {
+    const existing = cart.find((cartItem) => cartItem.id === item.id);
+
+    let updatedCart;
+
+    if (existing) {
+      updatedCart = cart
+        .map((cartItem) =>
+          cartItem.id === item.id
+            ? { ...cartItem, quantity: cartItem.quantity + amount }
+            : cartItem
+        )
+        .filter((cartItem) => cartItem.quantity > 0);
+    } else if (amount > 0) {
+      updatedCart = [...cart, { ...item, quantity: 1 }];
+    } else {
+      updatedCart = cart;
+    }
+
+    saveCart(updatedCart);
+  };
+
+  const totalItems = cart.reduce(
+    (total, item) => total + item.quantity,
     0
   );
 
-  const totalPrice = menuItems.reduce(
-    (total, item) =>
-      total + item.price * (quantities[item.id] || 0),
+  const totalPrice = cart.reduce(
+    (total, item) => total + item.price * item.quantity,
     0
   );
 
@@ -127,9 +102,6 @@ function Menu() {
       <Navbar />
 
       <main className="menu-page">
-
-        {/* MENU HERO */}
-
         <section className="menu-hero">
           <div className="menu-hero-content">
             <span className="menu-label">CAMPUS CRAVE</span>
@@ -160,10 +132,7 @@ function Menu() {
           </div>
         </section>
 
-        {/* FOOD MENU */}
-
         <section className="menu-section" id="food-menu">
-
           <div className="menu-heading">
             <div>
               <span className="menu-label">FRESH & DELICIOUS</span>
@@ -182,8 +151,6 @@ function Menu() {
             </div>
           </div>
 
-          {/* CATEGORY FILTER */}
-
           <div className="menu-categories">
             {categories.map((category) => (
               <button
@@ -200,57 +167,48 @@ function Menu() {
             ))}
           </div>
 
-          {/* FOOD CARDS */}
-
           <div className="menu-food-grid">
+            {filteredItems.map((item) => {
+              const quantity =
+                cart.find((cartItem) => cartItem.id === item.id)?.quantity || 0;
 
-            {filteredItems.map((item) => (
-              <article className="menu-food-card" key={item.id}>
-
-                <div className="menu-food-image">
-                  <img src={item.image} alt={item.name} />
-
-                  <span className="menu-food-tag">
-                    {item.category}
-                  </span>
-                </div>
-
-                <div className="menu-food-info">
-
-                  <h3>{item.name}</h3>
-
-                  <p>{item.description}</p>
-
-                  <div className="menu-food-bottom">
-
-                    <strong>₹{item.price}</strong>
-
-                    <div className="menu-quantity">
-
-                      <button
-                        onClick={() => changeQuantity(item.id, -1)}
-                        disabled={!quantities[item.id]}
-                        aria-label={`Remove one ${item.name}`}
-                      >
-                        −
-                      </button>
-
-                      <span>{quantities[item.id] || 0}</span>
-
-                      <button
-                        onClick={() => changeQuantity(item.id, 1)}
-                        aria-label={`Add one ${item.name}`}
-                      >
-                        +
-                      </button>
-
-                    </div>
-
+              return (
+                <article className="menu-food-card" key={item.id}>
+                  <div className="menu-food-image">
+                    <img src={item.image} alt={item.name} />
+                    <span className="menu-food-tag">{item.category}</span>
                   </div>
 
-                </div>
-              </article>
-            ))}
+                  <div className="menu-food-info">
+                    <h3>{item.name}</h3>
+                    <p>{item.description}</p>
+
+                    <div className="menu-food-bottom">
+                      <strong>₹{item.price}</strong>
+
+                      <div className="menu-quantity">
+                        <button
+                          onClick={() => changeQuantity(item, -1)}
+                          disabled={quantity === 0}
+                          aria-label={`Remove one ${item.name}`}
+                        >
+                          −
+                        </button>
+
+                        <span>{quantity}</span>
+
+                        <button
+                          onClick={() => changeQuantity(item, 1)}
+                          aria-label={`Add one ${item.name}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
 
             {filteredItems.length === 0 && (
               <div className="menu-empty">
@@ -258,12 +216,8 @@ function Menu() {
                 <p>Try searching for something else.</p>
               </div>
             )}
-
           </div>
-
         </section>
-
-        {/* ORDER SUMMARY */}
 
         {totalItems > 0 && (
           <div className="menu-order-summary">
@@ -272,12 +226,11 @@ function Menu() {
               <strong>₹{totalPrice}</strong>
             </div>
 
-            <button type="button">
+            <button type="button" onClick={() => navigate("/cart")}>
               View Cart →
             </button>
           </div>
         )}
-
       </main>
 
       <Footer />
