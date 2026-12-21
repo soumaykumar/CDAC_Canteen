@@ -1,73 +1,27 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import Login from "../../pages/Login";
-import Home from "../../pages/Home";
-import Menu from "../../pages/Menu";
-import Profile from "../../pages/Profile";
+import Home from "../../pages/Home.jsx";
+import Login from "../../pages/Login.jsx";
+import Register from "../../pages/Register.jsx";
+import Menu from "../../pages/Menu.jsx";
+import AdminLogin from "../../pages/AdminLogin.jsx";
+import AdminRegister from "../../pages/AdminRegister.jsx";
+import AdminDashboard from "../../pages/AdminDashboard.jsx";
 
-function ProtectedRoute({ children }) {
-  const isLoggedIn = localStorage.getItem("isLoggedIn");
-
-  return isLoggedIn ? children : <Navigate to="/login" replace />;
+function RequireAdmin({ children }) {
+  return sessionStorage.getItem("adminToken") ? children : <Navigate to="/admin/login" replace />;
 }
 
-function PublicRoute({ children }) {
-  const isLoggedIn = localStorage.getItem("isLoggedIn");
-
-  return isLoggedIn ? <Navigate to="/home" replace /> : children;
-}
-
-function AppRoutes() {
+export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
-
-      <Route
-        path="/login"
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        }
-      />
-
-      <Route
-        path="/home"
-        element={
-          <ProtectedRoute>
-            <Home />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/menu"
-        element={
-          <ProtectedRoute>
-            <Menu />
-          </ProtectedRoute>
-        }
-      />
-
+      <Route path="/" element={<Login />} />
+      <Route path="/home" element={<Home />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/menu" element={<Menu />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin/register" element={<AdminRegister />} />
+      <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
       <Route path="*" element={<Navigate to="/" replace />} />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <div>Account Settings Page</div>
-          </ProtectedRoute>
-        }
-      />
     </Routes>
   );
 }
-
-export default AppRoutes;

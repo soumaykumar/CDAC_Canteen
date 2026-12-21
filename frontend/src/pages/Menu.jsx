@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
 import Navbar from "../components/common/Navbar";
-import Footer from "../components/common/Footer";
-import "../styles/Menu.css";
 
 import Thali from "../assets/images/thali.jpg";
 import Rajma from "../assets/images/rajma.jpg";
@@ -126,7 +124,7 @@ function Menu() {
     <>
       <Navbar />
 
-      <main className="menu-page">
+      <main className="page">
 
         {/* MENU HERO */}
 
@@ -261,26 +259,8 @@ function Menu() {
 
           </div>
 
-        </section>
-
-        {/* ORDER SUMMARY */}
-
-        {totalItems > 0 && (
-          <div className="menu-order-summary">
-            <div>
-              <span>{totalItems} Items Selected</span>
-              <strong>₹{totalPrice}</strong>
-            </div>
-
-            <button type="button">
-              View Cart →
-            </button>
-          </div>
-        )}
-
-      </main>
-
-      <Footer />
+      </section>
+    </main>
     </>
   );
 }

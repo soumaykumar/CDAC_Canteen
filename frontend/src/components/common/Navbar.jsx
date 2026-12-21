@@ -215,7 +215,6 @@ function Navbar() {
         <div className="navbar-links">
 
           <Link to="/home">Home</Link>
-
           <Link to="/menu">Menu</Link>
 
           <Link to="/my-orders">My Orders</Link>
