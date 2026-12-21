@@ -5,9 +5,9 @@ import AppRoutes from "./components/routes/AppRoutes.jsx";
 function App() {
   return (
     <>
-      {/* <Navbar /> */}
+    <Navbar/>
       <AppRoutes />
-      <Footer />
+      <Footer/>
     </>
   );
 }

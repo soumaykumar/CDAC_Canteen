@@ -306,14 +306,16 @@ function Login() {
           </div>
 
           {/* BACK TO HOME */}
-          <div className="text-center mt-5">
-            <Link
-              to="/"
-              className="text-xs font-medium text-[#8753A5] hover:underline"
-            >
-              ← Back to Home
-            </Link>
-          </div>
+         
+<div className="text-center mt-5">
+  <Link
+    to="/admin/login"
+    className="inline-block px-6 py-2.5 bg-[#8753A5] text-white text-sm font-semibold rounded-lg shadow-md hover:bg-[#70418C] hover:shadow-lg transition duration-300"
+  >
+    Admin Login
+  </Link>
+</div>
+
         </section>
       </div>
     </main>
