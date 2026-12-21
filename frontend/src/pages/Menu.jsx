@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/common/Navbar";
-
+import Footer from "../components/common/Footer";
 import Thali from "../assets/images/thali.jpg";
 import Rajma from "../assets/images/rajma.jpg";
 import Samosa from "../assets/images/samosa.jpg";
@@ -11,6 +11,7 @@ import MasalaChai from "../assets/images/masala_chai.jpg";
 import FilterCoffee from "../assets/images/filter_coffee.jpg";
 import DaalChawal from "../assets/images/Daal_Chawal.jpg";
 import AlooParatha from "../assets/images/Aloo_paratha.jpg";
+import "../styles/Menu.css";
 
 const menuItems = [
   { id: 1, name: "Veg Thali", category: "Meals", price: 90, description: "Dal, sabzi, rice, roti and salad.", image: Thali },
@@ -230,7 +231,7 @@ function Menu() {
               <strong>₹{totalPrice}</strong>
             </div>
 
-            <button type="button">
+            <button type="button" onClick={() => navigate("/cart")}> 
               View Cart →
             </button>
           </div>

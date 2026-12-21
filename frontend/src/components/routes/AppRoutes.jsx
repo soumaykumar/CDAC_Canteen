@@ -8,7 +8,6 @@ import Menu from "../../pages/Menu";
 import Profile from "../../pages/Profile";
 import Cart from "../../pages/Cart";
 import MyOrders from "../../pages/MyOrders";
-
 import AdminDashboard from "../../pages/AdminDashboard";
 import AdminLogin from "../../pages/AdminLogin";
 import AdminRegister from "../../pages/AdminRegister";
