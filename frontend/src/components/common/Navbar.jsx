@@ -20,27 +20,46 @@ function Navbar() {
     }
   })();
 
+  const studentData =
+    student.student ||
+    student.user ||
+    student.data?.student ||
+    student.data?.user ||
+    student.data ||
+    student;
+
   const studentName =
-    student.name ||
-    student.studentName ||
-    student.sname ||
+    studentData.name ||
+    studentData.studentName ||
+    studentData.sname ||
+    studentData.fullName ||
     "Campus Student";
 
   const studentCategory =
-    student.category || "CDAC Student";
+    studentData.category || "CDAC Student";
 
   const studentId =
-    student.studentId ||
-    student.prn ||
-    student.enrollmentNumber ||
+    studentData.studentId ||
+    studentData.id ||
+    studentData.prn ||
+    studentData.enrollmentNumber ||
     "";
 
-  const initials = studentName
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .substring(0, 2)
-    .toUpperCase();
+  // Generate initials from student name
+  const getInitials = (name) => {
+    if (!name || name === "Campus Student") return "CS";
+
+    return name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => word.charAt(0))
+      .join("")
+      .substring(0, 2)
+      .toUpperCase();
+  };
+
+  const initials = getInitials(studentName);
 
   const handleLogout = () => {
     localStorage.removeItem("isLoggedIn");
@@ -104,7 +123,7 @@ function Navbar() {
             >
 
               <span className="profile-avatar">
-                {initials || "S"}
+                {initials}
               </span>
 
               <span className="profile-name">
@@ -128,7 +147,7 @@ function Navbar() {
                 <div className="profile-header">
 
                   <div className="profile-avatar large">
-                    {initials || "S"}
+                    {initials}
                   </div>
 
                   <div className="profile-user-info">

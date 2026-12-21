@@ -1,26 +1,67 @@
+
 import { useState } from "react";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
 import "../styles/Profile.css";
 
 function Profile() {
-  const savedStudent = JSON.parse(
-    localStorage.getItem("student") || "{}"
-  );
+
+  let savedStudent = {};
+
+  try {
+    savedStudent = JSON.parse(localStorage.getItem("student") || "{}");
+  } catch {
+    savedStudent = {};
+  }
+
+  // Get student details from login response
+  const studentData =
+    savedStudent.student ||
+    savedStudent.user ||
+    savedStudent.data?.student ||
+    savedStudent.data?.user ||
+    savedStudent.data ||
+    savedStudent;
 
   const [editing, setEditing] = useState(false);
 
   const [student, setStudent] = useState({
-    name: savedStudent.name || savedStudent.studentName || savedStudent.sname || "",
-    category: savedStudent.category || "PG Diploma",
-    studentId: savedStudent.studentId || savedStudent.prn || savedStudent.enrollmentNumber || "",
-    email: savedStudent.email || "",
+    name:
+      studentData.name ||
+      studentData.studentName ||
+      studentData.student_name ||
+      studentData.sname ||
+      studentData.fullName ||
+      "",
+
+    category:
+      studentData.category ||
+      studentData.studentCategory ||
+      "PG Diploma",
+
+    studentId:
+      studentData.studentId ||
+      studentData.id ||
+      studentData.prn ||
+      studentData.prnNumber ||
+      studentData.enrollmentNumber ||
+      "",
+
+    email:
+      studentData.email ||
+      studentData.studentEmail ||
+      "",
   });
 
   const [formData, setFormData] = useState(student);
 
   const initials = student.name
-    ? student.name.split(" ").map((word) => word[0]).join("").substring(0, 2).toUpperCase()
+    ? student.name
+        .split(" ")
+        .map((word) => word[0])
+        .join("")
+        .substring(0, 2)
+        .toUpperCase()
     : "S";
 
   const handleChange = (e) => {
@@ -41,9 +82,13 @@ function Profile() {
       email: formData.email,
     };
 
-    localStorage.setItem("student", JSON.stringify(updatedStudent));
+    localStorage.setItem(
+      "student",
+      JSON.stringify(updatedStudent)
+    );
 
     setEditing(false);
+
     alert("Profile updated successfully!");
   };
 
