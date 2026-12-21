@@ -23,7 +23,7 @@ function PublicRoute({ children }) {
   return isLoggedIn ? <Navigate to="/home" replace /> : children;
 }
 
-function AppRoutes() {
+export default function AppRoutes() {
   return (
     <Routes>
 
@@ -109,5 +109,3 @@ function AppRoutes() {
     </Routes>
   );
 }
-
-export default AppRoutes;

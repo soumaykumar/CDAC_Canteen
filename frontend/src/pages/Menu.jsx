@@ -2,8 +2,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/common/Navbar";
-import Footer from "../components/common/Footer";
-import "../styles/Menu.css";
 
 import Thali from "../assets/images/thali.jpg";
 import Rajma from "../assets/images/rajma.jpg";
@@ -102,6 +100,9 @@ function Menu() {
       <Navbar />
 
       <main className="menu-page">
+
+        {/* MENU HERO */}
+
         <section className="menu-hero">
           <div className="menu-hero-content">
             <span className="menu-label">CAMPUS CRAVE</span>
@@ -217,7 +218,10 @@ function Menu() {
               </div>
             )}
           </div>
+
         </section>
+
+        {/* ORDER SUMMARY */}
 
         {totalItems > 0 && (
           <div className="menu-order-summary">
@@ -226,11 +230,12 @@ function Menu() {
               <strong>₹{totalPrice}</strong>
             </div>
 
-            <button type="button" onClick={() => navigate("/cart")}>
+            <button type="button">
               View Cart →
             </button>
           </div>
         )}
+
       </main>
 
       <Footer />
