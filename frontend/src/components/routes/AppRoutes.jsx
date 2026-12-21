@@ -9,102 +9,113 @@ import Profile from "../../pages/Profile";
 import Cart from "../../pages/Cart";
 import MyOrders from "../../pages/MyOrders";
 
-// Protected Route
+import AdminDashboard from "../../pages/AdminDashboard";
+import AdminLogin from "../../pages/AdminLogin";
+import AdminRegister from "../../pages/AdminRegister";
+
+// Student protected route
 function ProtectedRoute({ children }) {
   const isLoggedIn = localStorage.getItem("isLoggedIn");
 
   return isLoggedIn ? children : <Navigate to="/login" replace />;
 }
 
-// Public Route
+// Student public route
 function PublicRoute({ children }) {
   const isLoggedIn = localStorage.getItem("isLoggedIn");
 
   return isLoggedIn ? <Navigate to="/home" replace /> : children;
 }
 
+// Admin protected route
+function AdminProtectedRoute({ children }) {
+  const token = sessionStorage.getItem("adminToken");
+
+  return token ? children : <Navigate to="/admin/login" replace />;
+}
+
+// Admin public route
+function AdminPublicRoute({ children }) {
+  const token = sessionStorage.getItem("adminToken");
+
+  return token ? <Navigate to="/admin" replace /> : children;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
 
-      {/* PUBLIC ROUTES */}
+      {/* STUDENT ROUTES */}
 
-      <Route
-        path="/"
-        element={<Navigate to="/login" replace />}
-      />
+      <Route path="/" element={<Navigate to="/login" replace />} />
 
       <Route
         path="/login"
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        }
+        element={<PublicRoute><Login /></PublicRoute>}
       />
 
       <Route
         path="/register"
-        element={
-          <PublicRoute>
-            <Register />
-          </PublicRoute>
-        }
+        element={<PublicRoute><Register /></PublicRoute>}
       />
-
-      {/* PROTECTED ROUTES */}
 
       <Route
         path="/home"
-        element={
-          <ProtectedRoute>
-            <Home />
-          </ProtectedRoute>
-        }
+        element={<ProtectedRoute><Home /></ProtectedRoute>}
       />
 
       <Route
         path="/menu"
-        element={
-          <ProtectedRoute>
-            <Menu />
-          </ProtectedRoute>
-        }
+        element={<ProtectedRoute><Menu /></ProtectedRoute>}
       />
 
       <Route
         path="/profile"
-        element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        }
+        element={<ProtectedRoute><Profile /></ProtectedRoute>}
       />
 
       <Route
         path="/cart"
-        element={
-          <ProtectedRoute>
-            <Cart />
-          </ProtectedRoute>
-        }
+        element={<ProtectedRoute><Cart /></ProtectedRoute>}
       />
 
       <Route
         path="/my-orders"
+        element={<ProtectedRoute><MyOrders /></ProtectedRoute>}
+      />
+
+      {/* ADMIN ROUTES */}
+
+      <Route
+        path="/admin/login"
         element={
-          <ProtectedRoute>
-            <MyOrders />
-          </ProtectedRoute>
+          <AdminPublicRoute>
+            <AdminLogin />
+          </AdminPublicRoute>
+        }
+      />
+
+      <Route
+        path="/admin/register"
+        element={
+          <AdminPublicRoute>
+            <AdminRegister />
+          </AdminPublicRoute>
+        }
+      />
+
+      <Route
+        path="/admin"
+        element={
+          <AdminProtectedRoute>
+            <AdminDashboard />
+          </AdminProtectedRoute>
         }
       />
 
       {/* INVALID ROUTE */}
 
-      <Route
-        path="*"
-        element={<Navigate to="/" replace />}
-      />
+      <Route path="*" element={<Navigate to="/" replace />} />
 
     </Routes>
   );
