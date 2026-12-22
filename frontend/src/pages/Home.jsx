@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import "../styles/Home.css";
+import Navbar from "../components/common/Navbar";
+import Footer from "../components/common/Footer";
 const specials = [
   {
     name: "Masala Chai",

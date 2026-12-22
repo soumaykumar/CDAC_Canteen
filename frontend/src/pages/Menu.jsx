@@ -1,6 +1,7 @@
+
 import { useMemo, useState } from "react";
 import Navbar from "../components/common/Navbar";
-
+import Footer from "../components/common/Footer";
 import Thali from "../assets/images/thali.jpg";
 import Rajma from "../assets/images/rajma.jpg";
 import Samosa from "../assets/images/samosa.jpg";
@@ -94,8 +95,7 @@ export default function Menu() {
 
     return menuItems.filter((item) => {
       const categoryMatch =
-        activeCategory === "All" ||
-        item.category === activeCategory;
+        activeCategory === "All" || item.category === activeCategory;
 
       const searchMatch =
         item.name.toLowerCase().includes(term);

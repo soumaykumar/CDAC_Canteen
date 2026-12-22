@@ -2,7 +2,7 @@
   "name": "backened",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon server.js"
@@ -17,8 +17,12 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+<<<<<<< HEAD
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.26.6"
+=======
+    "mysql2": "^3.27.0"
+>>>>>>> 436282886672922d474fb8b72abb5d739364cb7d
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
