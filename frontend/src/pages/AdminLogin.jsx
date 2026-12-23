@@ -1,15 +1,13 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
-const API_BASE = "http://localhost:5000/api/admin";
+import { apiRequest, saveAdminSession } from "../api/api";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
     email: "",
-    password: ""
+    password: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -19,54 +17,40 @@ export default function AdminLogin() {
   const update = (e) => {
     setForm({
       ...form,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
+    setError("");
   };
 
   async function handleSubmit(e) {
     e.preventDefault();
-
     setError("");
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE}/login`, {
+      const data = await apiRequest("/api/admin/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+        body: {
           email: form.email.trim().toLowerCase(),
-          password: form.password
-        })
+          password: form.password,
+        },
       });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.message || "Invalid email or password.");
-      }
 
       if (!data.token) {
         throw new Error("Authentication token was not returned by server.");
       }
 
-      sessionStorage.setItem("adminToken", data.token);
-
-      sessionStorage.setItem(
-        "adminUser",
-        JSON.stringify(
-          data.admin || {
-            name: "Administrator",
-            email: form.email
-          }
-        )
-      );
+      saveAdminSession({
+        token: data.token,
+        admin: data.admin || {
+          name: "Administrator",
+          email: form.email,
+        },
+      });
 
       navigate("/admin", { replace: true });
-
     } catch (err) {
-      setError(err.message || "Unable to connect to the server.");
+      setError(err.message || "Invalid email or password.");
     } finally {
       setLoading(false);
     }
@@ -75,11 +59,8 @@ export default function AdminLogin() {
   return (
     <main className="min-h-screen bg-[#f7f6fb] text-[#302344]">
       <div className="grid min-h-screen lg:grid-cols-2">
-
         {/* LEFT SECTION */}
-
         <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#e9e4f4] via-[#f9e9f1] to-[#e9efff] p-12 lg:flex lg:flex-col lg:justify-between xl:p-16">
-
           <div className="absolute -left-24 top-28 h-72 w-72 rounded-full bg-white/50 blur-3xl" />
 
           <div className="relative flex items-center gap-3">
@@ -107,31 +88,34 @@ export default function AdminLogin() {
             </h1>
 
             <p className="mt-6 max-w-md text-base leading-8 text-[#777080]">
-              Manage your campus canteen, keep orders moving and make every
-              student experience better.
+              Manage your campus canteen, keep orders moving, review student
+              feedback, and track live sales analytics.
             </p>
 
             <div className="mt-9 flex gap-3 text-3xl">
-              <span className="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm">☕</span>
-              <span className="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm">🥪</span>
-              <span className="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm">🍱</span>
+              <span className="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm">
+                ☕
+              </span>
+              <span className="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm">
+                🥪
+              </span>
+              <span className="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm">
+                🍱
+              </span>
             </div>
           </div>
 
           <p className="relative text-xs text-[#777080]">
-            A smarter way to manage your campus canteen.
+            Powered by Java Spring Boot + MySQL
           </p>
         </section>
 
         {/* RIGHT SECTION */}
-
         <section className="flex items-center justify-center px-5 py-10 sm:px-10">
-
           <form
             onSubmit={handleSubmit}
             className="w-full max-w-md rounded-3xl border border-[#e3ddec] bg-white p-7 shadow-[0_20px_60px_rgba(53,36,81,0.08)] sm:p-10"
           >
-
             <div className="mb-8 flex items-center gap-3 lg:hidden">
               <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#302344] text-xl font-bold text-white">
                 C.
@@ -143,9 +127,7 @@ export default function AdminLogin() {
               ADMIN PORTAL
             </p>
 
-            <h2 className="mt-3 font-serif text-4xl font-bold">
-              Welcome back
-            </h2>
+            <h2 className="mt-3 font-serif text-4xl font-bold">Welcome back</h2>
 
             <p className="mt-3 text-sm leading-6 text-[#777080]">
               Sign in to access your canteen dashboard.
@@ -162,7 +144,6 @@ export default function AdminLogin() {
 
             <label className="mt-7 block text-sm font-semibold">
               Email address
-
               <input
                 name="email"
                 type="email"
@@ -170,16 +151,14 @@ export default function AdminLogin() {
                 required
                 value={form.email}
                 onChange={update}
-                placeholder="admin@campus.edu"
+                placeholder="admin@cdac.in"
                 className="mt-2 w-full rounded-xl border border-[#e3ddec] bg-[#fffcff] px-4 py-3 text-sm outline-none transition placeholder:text-[#aaa1b3] focus:border-[#8753a5] focus:ring-4 focus:ring-[#8753a5]/10"
               />
             </label>
 
             <label className="mt-5 block text-sm font-semibold">
               Password
-
               <div className="mt-2 flex overflow-hidden rounded-xl border border-[#e3ddec] bg-[#fffcff] focus-within:border-[#8753a5] focus-within:ring-4 focus-within:ring-[#8753a5]/10">
-
                 <input
                   name="password"
                   type={showPassword ? "text" : "password"}
@@ -198,7 +177,6 @@ export default function AdminLogin() {
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
-
               </div>
             </label>
 
@@ -210,7 +188,15 @@ export default function AdminLogin() {
               {loading ? "Signing in..." : "Sign in to dashboard →"}
             </button>
 
-            <p className="mt-7 text-center text-sm text-[#777080]">
+            <div className="mt-5 rounded-xl border border-[#e9e3ef] bg-[#faf7fd] px-4 py-3 text-xs text-[#6b5b7e]">
+              <p className="font-semibold text-[#302344]">Demo Admin Login:</p>
+              <p className="mt-1">
+                Email: <strong>admin@cdac.in</strong> · Password:{" "}
+                <strong>Admin@123</strong>
+              </p>
+            </div>
+
+            <p className="mt-6 text-center text-sm text-[#777080]">
               New administrator?{" "}
               <Link
                 to="/admin/register"
@@ -220,7 +206,7 @@ export default function AdminLogin() {
               </Link>
             </p>
 
-            <p className="mt-5 text-center text-sm">
+            <p className="mt-4 text-center text-sm">
               <Link
                 to="/login"
                 className="font-semibold text-[#777080] hover:text-[#302344]"
@@ -228,7 +214,6 @@ export default function AdminLogin() {
                 ← Back to student portal
               </Link>
             </p>
-
           </form>
         </section>
       </div>

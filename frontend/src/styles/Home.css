@@ -277,19 +277,32 @@
   flex-shrink: 0;
 }
 
+.food-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #8753a5;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .add-btn {
   flex-shrink: 0;
   padding: 9px 16px;
-  border: 2px solid #8753a5;
-  border-radius: 11px;
-  outline: 2px solid #8753a5;
-  outline-offset: 2px;
+  border: none;
+  border-radius: 10px;
   background: #302344;
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: white;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition: 0.2s;
 }
 
 .add-btn:hover {

@@ -1,56 +1,60 @@
-
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import "../styles/Home.css";
 
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
-
-const specials = [
-  {
-    name: "Masala Chai",
-    description: "A refreshing cup of hot Indian tea.",
-    price: "₹15",
-    image:
-      "https://www.shutterstock.com/image-photo/masala-chai-indian-street-restaurant-260nw-2649913663.jpg",
-    tag: "Campus Favourite",
-  },
-  {
-    name: "Bread Pakoda",
-    description: "Crispy, golden and delicious.",
-    price: "₹25",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaNh7_neXk41ERt5Lt8KPnV0xOVBp4zkkLn8bN6_fZ4Q&s=10",
-    tag: "Popular",
-  },
-  {
-    name: "Veg Sandwich",
-    description: "Fresh, tasty and perfect for a quick bite.",
-    price: "₹40",
-    image:
-      "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700",
-    tag: "Fresh Choice",
-  },
-];
+import { apiRequest } from "../api/api";
+import { useCart } from "../context/CartContext";
+import { DefaultFood, Thali, resolveFoodImage } from "../utils/foodImages";
 
 function Home() {
+  const [specials, setSpecials] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState("");
+
+  const { changeQuantity } = useCart();
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadSpecials() {
+      try {
+        const items = await apiRequest("/api/menu?special=true&availableOnly=true");
+        if (active) {
+          setSpecials(Array.isArray(items) ? items.slice(0, 3) : []);
+        }
+      } catch {
+        if (active) {
+          setSpecials([]);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadSpecials();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleQuickAdd = (item) => {
+    changeQuantity(item, 1);
+    setToast(`Added ${item.name} to your cart!`);
+    setTimeout(() => setToast(""), 2200);
+  };
+
   return (
     <>
-      {/* COMMON NAVBAR */}
-
       <Navbar />
 
       <main className="home-page">
-
         {/* HERO SECTION */}
-
         <section className="hero-section">
-
           <div className="hero-content">
-
-            <span className="hero-label">
-              YOUR CAMPUS, YOUR CANTEEN
-            </span>
+            <span className="hero-label">YOUR CAMPUS, YOUR CANTEEN</span>
 
             <h1>
               Cravings Meet
@@ -59,144 +63,105 @@ function Home() {
             </h1>
 
             <p>
-              From your favourite chai to crispy campus snacks,
-              everything you crave is just a few clicks away.
-              Order ahead and enjoy your break.
+              From your favourite chai to crispy campus snacks, everything you
+              crave is just a few clicks away. Order ahead and enjoy your break.
             </p>
 
             <div className="hero-buttons">
-
               <Link to="/menu" className="primary-btn">
                 Explore Menu <span>→</span>
               </Link>
 
-              <Link to="/menu" className="secondary-btn">
-                Order Now
+              <Link to="/wallet" className="secondary-btn">
+                Campus Wallet
               </Link>
-
             </div>
 
             <div className="hero-note">
               <span>✓</span>
-              Easy ordering · Convenient pickup
+              Easy ordering · Campus Wallet · Live pickup status
             </div>
-
           </div>
 
           <div className="hero-image">
-
-            <img
-              src="https://images.openai.com/static-rsc-4/2_gI_vVbuNZIVD6q1IGeh0vDLEwk41qKqxLRbMap5rvIsv4H3EQm5bdxs9I6oVv_itP6MaZ_IpHnMHpwvh2zbD9R77VmHkQVIK3E9dlruHdbe2fM10sZ78C9lgINkLxsRhCE86hYxIO302A66qbWyqpD1lM0It6CZlbolquXDdTd3nKL1vDnd9X_oDSdCiOa?purpose=fullsize"
-              alt="Delicious Indian chai and snacks"
-            />
+            <img src={DefaultFood} alt="Fresh CDAC canteen food and snacks" />
 
             <div className="hero-image-caption">
-
               <span>Made for your cravings</span>
-
-              <strong>
-                Every break deserves a treat.
-              </strong>
-
+              <strong>Every break deserves a treat.</strong>
             </div>
-
           </div>
-
         </section>
 
         {/* TODAY'S SPECIALS */}
-
         <section className="specials-section">
-
           <div className="section-heading">
-
             <div>
-
-              <span className="section-label">
-                MADE FOR YOU
-              </span>
-
+              <span className="section-label">MADE FOR YOU</span>
               <h2>Today's Specials</h2>
-
-              <p>
-                Some delicious picks for your next campus break.
-              </p>
-
+              <p>Freshly curated canteen picks straight from our live menu.</p>
             </div>
 
             <Link to="/menu" className="view-menu-link">
               View Full Menu →
             </Link>
-
           </div>
 
-          <div className="specials-grid">
-
-            {specials.map((item) => (
-
-              <article className="food-card" key={item.name}>
-
-                <div className="food-image">
-
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                  />
-
-                  <span className="food-tag">
-                    {item.tag}
-                  </span>
-
-                </div>
-
-                <div className="food-details">
-
-                  <h3>{item.name}</h3>
-
-                  <p>{item.description}</p>
-
-                  <div className="food-bottom">
-
-                    <strong>{item.price}</strong>
-
-                    <Link to="/menu" className="add-btn">
-                      + Add
-                    </Link>
-
+          {loading ? (
+            <p className="text-center text-sm text-[#777080] py-8">
+              Loading today's specials...
+            </p>
+          ) : specials.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-sm text-[#777080] mb-4">
+                Check out our complete menu for freshly prepared items!
+              </p>
+              <Link to="/menu" className="primary-btn">
+                Browse Full Menu →
+              </Link>
+            </div>
+          ) : (
+            <div className="specials-grid">
+              {specials.map((item) => (
+                <article className="food-card" key={item.id}>
+                  <div className="food-image">
+                    <img
+                      src={resolveFoodImage(item.imageKey)}
+                      alt={item.name}
+                    />
+                    <span className="food-tag">{item.category}</span>
                   </div>
 
-                  <Link to="/menu" className="food-order-link">
-                    Explore item →
-                  </Link>
+                  <div className="food-details">
+                    <h3>{item.name}</h3>
+                    <p>{item.description}</p>
 
-                </div>
+                    <div className="food-bottom">
+                      <strong>₹{item.price}</strong>
 
-              </article>
-
-            ))}
-
-          </div>
-
+                      <button
+                        type="button"
+                        className="add-btn"
+                        onClick={() => handleQuickAdd(item)}
+                      >
+                        + Add to Cart
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* NO MORE QUEUES */}
-
         <section className="canteen-section">
-
           <div className="canteen-image">
-
-            <img
-              src="https://media.gettyimages.com/id/186075879/photo/a-worker-serves-food-in-the-canteen-at-the-tata-consultancy-services-ltd-campus-in-the-state.jpg?s=612x612&w=0&k=20&c=7eeR7etwNnaZh2Ir7M59jwQnYIHgFdhkntVLbycyPcs="
-              alt="A welcoming food counter"
-            />
-
+            <img src={Thali} alt="Fresh Indian Veg Thali at CDAC canteen" />
           </div>
 
           <div className="canteen-content">
-
-            <span className="section-label">
-              A BETTER CAMPUS BREAK
-            </span>
+            <span className="section-label">A BETTER CAMPUS BREAK</span>
 
             <h2>
               No More Queues.
@@ -205,25 +170,43 @@ function Home() {
             </h2>
 
             <p>
-              Skip the waiting and make your canteen experience simpler.
-              Browse the menu, place your order online and collect it
-              when it's ready.
+              Skip the waiting and make your canteen experience simpler. Browse
+              the live menu, pay with your Campus Wallet or UPI, track live
+              preparation status, and collect your order when it's ready.
             </p>
 
             <Link to="/menu" className="primary-btn">
               Order Your Favourites →
             </Link>
-
           </div>
-
         </section>
 
+        {/* BOTTOM CTA */}
+        <section className="home-cta">
+          <div>
+            <span>CAMPUS FEEDBACK</span>
+            <h2>Have a suggestion for our canteen?</h2>
+            <p>
+              Share your dish requests, food ratings, or service feedback
+              directly with the canteen administrator.
+            </p>
+          </div>
+          <Link to="/feedback" className="cta-btn">
+            Share Feedback →
+          </Link>
+        </section>
       </main>
 
-      {/* COMMON FOOTER */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 rounded-xl bg-[#302344] px-5 py-3 text-sm font-semibold text-white shadow-xl"
+        >
+          ✓ {toast}
+        </div>
+      )}
 
       <Footer />
-
     </>
   );
 }

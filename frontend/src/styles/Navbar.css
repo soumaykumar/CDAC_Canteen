@@ -73,6 +73,7 @@
 }
 
 .cart-btn {
+  position: relative;
   width: 42px;
   height: 42px;
   display: flex;
@@ -83,6 +84,23 @@
   font-size: 19px;
   text-decoration: none;
   transition: 0.2s;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #8753a5;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cart-btn:hover {
@@ -248,8 +266,14 @@
   transition: 0.2s;
 }
 
-.navbar-links a:hover {
+.navbar-links a:hover,
+.navbar-links a.active-link {
   color: #8753a5;
+}
+
+.navbar-links a.active-link {
+  border-bottom: 2px solid #8753a5;
+  padding-bottom: 3px;
 }
 
 /* TABLET */

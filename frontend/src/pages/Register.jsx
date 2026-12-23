@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
-const API_URL = "http://localhost:5000";
+import { apiRequest } from "../api/api";
 
 const categories = [
   { name: "PG Diploma", icon: "🎓" },
@@ -9,10 +8,9 @@ const categories = [
   { name: "MBA", icon: "📚" },
 ];
 
-
 function Register() {
   const navigate = useNavigate();
-  
+
   const [form, setForm] = useState({
     category: "PG Diploma",
     studentId: "",
@@ -46,8 +44,8 @@ function Register() {
     setError("");
     setSuccess("");
 
-    if (form.studentId.trim().length === 0) {
-      return setError("Please enter your PRN / Enrollment Number.");
+    if (form.studentId.trim().length < 3) {
+      return setError("Please enter a valid PRN / Enrollment Number.");
     }
     if (form.password.length < 8) {
       return setError("Password must contain at least 8 characters.");
@@ -62,40 +60,27 @@ function Register() {
     try {
       setLoading(true);
 
-      const response = await fetch(`${API_URL}/api/users/register`, {
+      const data = await apiRequest("/api/users/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: {
           category: form.category,
           studentId: form.studentId.trim(),
           fullName: form.fullName.trim(),
           email: form.email.trim(),
           phone: form.phone,
           password: form.password,
-        }),
+        },
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Registration failed.");
-      }
 
       setSuccess(
-         navigate("/login")
+        data.message || "Registration successful! Redirecting to login..."
       );
 
-      setForm({
-        category: "PG Diploma",
-        studentId: "",
-        fullName: "",
-        email: "",
-        phone: "",
-        password: "",
-        confirmPassword: "",
-      });
+      setTimeout(() => {
+        navigate("/login", { replace: true });
+      }, 1200);
     } catch (err) {
-      setError(err.message || "Unable to connect to the server.");
+      setError(err.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -110,7 +95,7 @@ function Register() {
     placeholder,
     icon,
     type = "text",
-    maxLength,
+    maxLength
   ) => (
     <div className="mb-5">
       <label
@@ -133,12 +118,12 @@ function Register() {
             name === "studentId"
               ? "username"
               : name === "fullName"
-                ? "name"
-                : name === "email"
-                  ? "email"
-                  : name === "phone"
-                    ? "tel"
-                    : "off"
+              ? "name"
+              : name === "email"
+              ? "email"
+              : name === "phone"
+              ? "tel"
+              : "off"
           }
           onChange={(e) => {
             let value = e.target.value;
@@ -224,13 +209,14 @@ function Register() {
             </p>
             <div className="flex flex-wrap gap-x-5 gap-y-3 mt-8 text-xs text-white/80">
               <span>✓ Easy Ordering</span>
-              <span>✓ Convenient Pickup</span>
-              <span>✓ Campus Favourites</span>
+              <span>✓ Campus Wallet</span>
+              <span>✓ Live Order Status</span>
             </div>
           </div>
 
           <p className="text-xs text-white/60">
-            Made for CDAC Students <span className="text-pink-300 ml-1">♥</span>
+            Made for CDAC Students{" "}
+            <span className="text-pink-300 ml-1">♥</span>
           </p>
         </section>
 
@@ -294,7 +280,7 @@ function Register() {
               `Enter your ${idLabel}`,
               "♙",
               "text",
-              12,
+              30
             )}
             {textField("Full Name", "fullName", "Enter your full name", "👤")}
             {textField(
@@ -302,30 +288,30 @@ function Register() {
               "email",
               "Enter your email address",
               "✉️",
-              "email",
+              "email"
             )}
             {textField(
               "Mobile Number",
               "phone",
-              "Enter your mobile number",
+              "Enter your 10-digit mobile number",
               "📱",
               "tel",
-              10,
+              10
             )}
 
             {passwordField(
               "Create Password",
               "password",
-              "Create your password",
+              "Minimum 8 characters",
               showPassword,
-              setShowPassword,
+              setShowPassword
             )}
             {passwordField(
               "Confirm Password",
               "confirmPassword",
               "Re-enter your password",
               showConfirmPassword,
-              setShowConfirmPassword,
+              setShowConfirmPassword
             )}
 
             {error && (
@@ -362,7 +348,7 @@ function Register() {
             </p>
           </div>
 
-          <div className="text-center mt-7">
+          <div className="text-center mt-6">
             <p className="text-sm text-[#777080]">
               Already have an account?{" "}
               <Link
@@ -372,15 +358,6 @@ function Register() {
                 Login
               </Link>
             </p>
-          </div>
-
-          <div className="text-center mt-5">
-            <Link
-              to="/"
-              className="text-xs font-medium text-[#8753A5] hover:underline"
-            >
-              ← Back to Home
-            </Link>
           </div>
         </section>
       </div>

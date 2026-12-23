@@ -1,54 +1,37 @@
-
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import logo from "../../assets/images/Campus Crave Logo.png";
+import { apiRequest, clearStudentSession, getStudentUser } from "../../api/api";
+import { useCart } from "../../context/CartContext";
 import "../../styles/Navbar.css";
 
 function Navbar() {
   const [search, setSearch] = useState("");
   const [showProfile, setShowProfile] = useState(false);
+  const [student, setStudent] = useState(getStudentUser);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const { totalItems, clearCart } = useCart();
 
-  // Get logged-in student details
-  const student = (() => {
-    try {
-      return JSON.parse(localStorage.getItem("student")) || {};
-    } catch {
-      return {};
-    }
-  })();
+  useEffect(() => {
+    const syncStudent = () => setStudent(getStudentUser());
+    window.addEventListener("student-updated", syncStudent);
+    window.addEventListener("storage", syncStudent);
+    return () => {
+      window.removeEventListener("student-updated", syncStudent);
+      window.removeEventListener("storage", syncStudent);
+    };
+  }, []);
 
-  const studentData =
-    student.student ||
-    student.user ||
-    student.data?.student ||
-    student.data?.user ||
-    student.data ||
-    student;
+  const studentData = student || {};
+  const studentName = studentData.fullName || studentData.name || "Campus Student";
+  const studentCategory = studentData.category || "CDAC Student";
+  const studentId = studentData.studentId || "";
 
-  const studentName =
-    studentData.name ||
-    studentData.studentName ||
-    studentData.sname ||
-    studentData.fullName ||
-    "Campus Student";
-
-  const studentCategory =
-    studentData.category || "CDAC Student";
-
-  const studentId =
-    studentData.studentId ||
-    studentData.id ||
-    studentData.prn ||
-    studentData.enrollmentNumber ||
-    "";
-
-  // Generate initials from student name
   const getInitials = (name) => {
     if (!name || name === "Campus Student") return "CS";
-
     return name
       .trim()
       .split(/\s+/)
@@ -61,25 +44,35 @@ function Navbar() {
 
   const initials = getInitials(studentName);
 
-  const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("student");
-    localStorage.removeItem("token");
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const query = search.trim();
+    if (query) {
+      navigate(`/menu?search=${encodeURIComponent(query)}`);
+    } else {
+      navigate("/menu");
+    }
+  };
 
+  const handleLogout = async () => {
+    try {
+      await apiRequest("/api/users/logout", { method: "POST", auth: "student" });
+    } catch {
+      // Proceed with local logout even if network call fails
+    }
+    clearStudentSession();
+    clearCart();
     setShowProfile(false);
-
     navigate("/login", { replace: true });
   };
 
+  const isActive = (path) => location.pathname === path;
+
   return (
     <header className="navbar">
-
       {/* TOP ROW */}
-
       <div className="navbar-top">
-
         {/* LOGO */}
-
         <div className="navbar-logo">
           <Link to="/home">
             <img src={logo} alt="Campus Crave" />
@@ -87,33 +80,24 @@ function Navbar() {
         </div>
 
         {/* SEARCH */}
-
-        <div className="navbar-search">
+        <form className="navbar-search" onSubmit={handleSearchSubmit}>
           <input
             type="search"
             placeholder="Search your favourite food..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                navigate("/menu");
-              }
-            }}
+            aria-label="Search canteen menu"
           />
-        </div>
+        </form>
 
         {/* PROFILE AND CART */}
-
         <div className="navbar-actions">
-
-          <Link to="/cart" className="cart-btn">
+          <Link to="/cart" className="cart-btn" aria-label="View Cart">
             🛒
+            {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
           </Link>
 
           <div className="profile-container">
-
-            {/* PROFILE BUTTON */}
-
             <button
               type="button"
               className="profile-btn"
@@ -121,52 +105,24 @@ function Navbar() {
               aria-expanded={showProfile}
               aria-label="Open profile menu"
             >
-
-              <span className="profile-avatar">
-                {initials}
-              </span>
-
-              <span className="profile-name">
-                {studentName}
-              </span>
-
-              <span className="profile-arrow">
-                {showProfile ? "▲" : "▼"}
-              </span>
-
+              <span className="profile-avatar">{initials}</span>
+              <span className="profile-name">{studentName}</span>
+              <span className="profile-arrow">{showProfile ? "▲" : "▼"}</span>
             </button>
 
-            {/* PROFILE DROPDOWN */}
-
             {showProfile && (
-
               <div className="profile-dropdown">
-
-                {/* STUDENT INFORMATION */}
-
                 <div className="profile-header">
-
-                  <div className="profile-avatar large">
-                    {initials}
-                  </div>
+                  <div className="profile-avatar large">{initials}</div>
 
                   <div className="profile-user-info">
-
                     <h3>{studentName}</h3>
-
                     <p>{studentCategory}</p>
-
-                    {studentId && (
-                      <small>{studentId}</small>
-                    )}
-
+                    {studentId && <small>{studentId}</small>}
                   </div>
-
                 </div>
 
                 <div className="profile-divider"></div>
-
-                {/* PROFILE LINKS */}
 
                 <Link
                   to="/profile"
@@ -196,6 +152,15 @@ function Navbar() {
                 </Link>
 
                 <Link
+                  to="/feedback"
+                  className="profile-menu-item"
+                  onClick={() => setShowProfile(false)}
+                >
+                  <span>💬</span>
+                  Feedback
+                </Link>
+
+                <Link
                   to="/settings"
                   className="profile-menu-item"
                   onClick={() => setShowProfile(false)}
@@ -206,8 +171,6 @@ function Navbar() {
 
                 <div className="profile-divider"></div>
 
-                {/* LOGOUT */}
-
                 <button
                   type="button"
                   className="profile-logout"
@@ -216,34 +179,38 @@ function Navbar() {
                   <span>↪</span>
                   Logout
                 </button>
-
               </div>
-
             )}
-
           </div>
-
         </div>
-
       </div>
 
       {/* BOTTOM NAVIGATION */}
-
       <nav className="navbar-bottom">
-
         <div className="navbar-links">
-
-          <Link to="/home">Home</Link>
-          <Link to="/menu">Menu</Link>
-
-          <Link to="/my-orders">My Orders</Link>
-
-          <Link to="/wallet">Wallet</Link>
-
+          <Link to="/home" className={isActive("/home") ? "active-link" : ""}>
+            Home
+          </Link>
+          <Link to="/menu" className={isActive("/menu") ? "active-link" : ""}>
+            Menu
+          </Link>
+          <Link
+            to="/my-orders"
+            className={isActive("/my-orders") ? "active-link" : ""}
+          >
+            My Orders
+          </Link>
+          <Link to="/wallet" className={isActive("/wallet") ? "active-link" : ""}>
+            Wallet
+          </Link>
+          <Link
+            to="/feedback"
+            className={isActive("/feedback") ? "active-link" : ""}
+          >
+            Feedback
+          </Link>
         </div>
-
       </nav>
-
     </header>
   );
 }

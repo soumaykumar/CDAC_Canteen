@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
-const API_BASE = "http://localhost:5000/api/admin";
+import { apiRequest } from "../api/api";
 
 export default function AdminRegister() {
   const navigate = useNavigate();
@@ -12,7 +11,7 @@ export default function AdminRegister() {
     employeeId: "",
     registrationCode: "",
     password: "",
-    confirmPassword: ""
+    confirmPassword: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -23,13 +22,13 @@ export default function AdminRegister() {
   const update = (e) => {
     setForm({
       ...form,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
+    setError("");
   };
 
   async function handleSubmit(e) {
     e.preventDefault();
-
     setError("");
     setSuccess("");
 
@@ -51,34 +50,24 @@ export default function AdminRegister() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE}/register`, {
+      const data = await apiRequest("/api/admin/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+        body: {
           name: form.name.trim(),
           email: form.email.trim().toLowerCase(),
           employeeId: form.employeeId.trim(),
           registrationCode: form.registrationCode.trim(),
-          password: form.password
-        })
+          password: form.password,
+        },
       });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.message || "Admin registration failed.");
-      }
 
       setSuccess(data.message || "Admin account created successfully.");
 
       setTimeout(() => {
         navigate("/admin/login", { replace: true });
       }, 1200);
-
     } catch (err) {
-      setError(err.message || "Unable to connect to the server.");
+      setError(err.message || "Admin registration failed.");
     } finally {
       setLoading(false);
     }
@@ -89,13 +78,9 @@ export default function AdminRegister() {
 
   return (
     <main className="min-h-screen bg-[#f7f6fb] px-4 py-8 text-[#302344] sm:px-8">
-
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl overflow-hidden rounded-3xl border border-[#e3ddec] bg-white shadow-[0_20px_60px_rgba(53,36,81,0.08)] lg:grid-cols-[0.85fr_1.15fr]">
-
         {/* LEFT SECTION */}
-
         <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#e9e4f4] via-[#f9e9f1] to-[#e9efff] p-12 lg:flex">
-
           <div className="flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#302344] text-2xl font-bold text-white">
               C.
@@ -122,7 +107,7 @@ export default function AdminRegister() {
 
             <p className="mt-5 max-w-sm leading-8 text-[#777080]">
               Create an authorized administrator account to manage menus,
-              orders and campus service.
+              orders, feedback, and campus service.
             </p>
 
             <div className="mt-8 flex gap-3 text-3xl">
@@ -133,20 +118,13 @@ export default function AdminRegister() {
           </div>
 
           <p className="text-xs text-[#777080]">
-            Campus Crave · Admin console
+            Campus Crave · Default invite code: <strong>CDAC2026</strong>
           </p>
-
         </section>
 
         {/* RIGHT SECTION */}
-
         <section className="flex items-center justify-center px-5 py-8 sm:px-10">
-
-          <form
-            onSubmit={handleSubmit}
-            className="w-full max-w-xl"
-          >
-
+          <form onSubmit={handleSubmit} className="w-full max-w-xl">
             <div className="mb-7 flex items-center gap-3 lg:hidden">
               <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#302344] text-xl font-bold text-white">
                 C.
@@ -163,7 +141,8 @@ export default function AdminRegister() {
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-[#777080]">
-              Register using the invitation details provided by your system owner.
+              Register using the invitation code configured in{" "}
+              <code>application.properties</code>.
             </p>
 
             {error && (
@@ -185,10 +164,8 @@ export default function AdminRegister() {
             )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-
               <label className="text-sm font-semibold sm:col-span-2">
                 Full name
-
                 <input
                   className={field}
                   name="name"
@@ -202,14 +179,13 @@ export default function AdminRegister() {
 
               <label className="text-sm font-semibold sm:col-span-2">
                 Official email
-
                 <input
                   className={field}
                   name="email"
                   type="email"
                   value={form.email}
                   onChange={update}
-                  placeholder="name@campus.edu"
+                  placeholder="name@cdac.in"
                   required
                   autoComplete="email"
                 />
@@ -217,34 +193,31 @@ export default function AdminRegister() {
 
               <label className="text-sm font-semibold">
                 Employee / Staff ID
-
                 <input
                   className={field}
                   name="employeeId"
                   value={form.employeeId}
                   onChange={update}
-                  placeholder="Enter your staff ID"
+                  placeholder="e.g., EMP-CDAC-02"
                   required
                 />
               </label>
 
               <label className="text-sm font-semibold">
                 Admin invitation code
-
                 <input
                   className={field}
                   name="registrationCode"
                   type="password"
                   value={form.registrationCode}
                   onChange={update}
-                  placeholder="Provided by system owner"
+                  placeholder="Default: CDAC2026"
                   required
                 />
               </label>
 
               <label className="text-sm font-semibold">
                 Password
-
                 <input
                   className={field}
                   name="password"
@@ -260,7 +233,6 @@ export default function AdminRegister() {
 
               <label className="text-sm font-semibold">
                 Confirm password
-
                 <input
                   className={field}
                   name="confirmPassword"
@@ -272,7 +244,6 @@ export default function AdminRegister() {
                   autoComplete="new-password"
                 />
               </label>
-
             </div>
 
             <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-[#777080]">
@@ -311,10 +282,8 @@ export default function AdminRegister() {
                 ← Back to student portal
               </Link>
             </p>
-
           </form>
         </section>
-
       </div>
     </main>
   );
